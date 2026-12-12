@@ -5,6 +5,7 @@ import java.io.UnsupportedEncodingException;
 import java.util.Date;
 import java.math.BigDecimal;
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.annotation.TableLogic;
@@ -61,7 +62,8 @@ public class WmsStorageLocations implements Serializable {
     @Schema(description = "库位编码")
     private String locationCode;
 	/**储位类别*/
-	@Excel(name = "储位类别", width = 15)
+	@Excel(name = "储位类别", width = 15, dicCode = "location_category")
+	@Dict(dicCode = "location_category")
     @Schema(description = "储位类别")
     private String locationCategory;
 	/**库位类型*/
@@ -119,4 +121,16 @@ public class WmsStorageLocations implements Serializable {
 	@Dict(dicCode = "yn")
     @Schema(description = "是否可售")
     private String isSellable;
+
+	/**所属仓库名称（联表回显）*/
+	@Excel(name = "所属仓库名称", width = 15)
+	@Schema(description = "所属仓库名称")
+	@TableField(exist = false)
+	private String warehouseName;
+
+	/**所属库区名称（联表回显）*/
+	@Excel(name = "所属库区名称", width = 15)
+	@Schema(description = "所属库区名称")
+	@TableField(exist = false)
+	private String zoneName;
 }

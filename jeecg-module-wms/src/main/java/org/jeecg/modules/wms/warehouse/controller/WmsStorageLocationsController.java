@@ -16,6 +16,7 @@ import org.jeecg.common.system.query.QueryRuleEnum;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.modules.wms.warehouse.entity.WmsStorageLocations;
 import org.jeecg.modules.wms.warehouse.service.IWmsStorageLocationsService;
+import org.jeecg.modules.wms.warehouse.vo.LocationBarcodePrintVO;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -69,9 +70,7 @@ public class WmsStorageLocationsController extends JeecgController<WmsStorageLoc
 								   @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
-        QueryWrapper<WmsStorageLocations> queryWrapper = QueryGenerator.initQueryWrapper(wmsStorageLocations, req.getParameterMap());
-		Page<WmsStorageLocations> page = new Page<WmsStorageLocations>(pageNo, pageSize);
-		IPage<WmsStorageLocations> pageList = wmsStorageLocationsService.page(page, queryWrapper);
+		IPage<WmsStorageLocations> pageList = wmsStorageLocationsService.queryList(wmsStorageLocations, pageNo, pageSize);
 		return Result.OK(pageList);
 	}
 	
@@ -86,7 +85,7 @@ public class WmsStorageLocationsController extends JeecgController<WmsStorageLoc
 	@RequiresPermissions("warehouse:wms_storage_locations:add")
 	@PostMapping(value = "/add")
 	public Result<String> add(@RequestBody WmsStorageLocations wmsStorageLocations) {
-		wmsStorageLocationsService.save(wmsStorageLocations);
+		wmsStorageLocationsService.add(wmsStorageLocations);
 		return Result.OK("添加成功！");
 	}
 	
@@ -101,7 +100,7 @@ public class WmsStorageLocationsController extends JeecgController<WmsStorageLoc
 	@RequiresPermissions("warehouse:wms_storage_locations:edit")
 	@RequestMapping(value = "/edit", method = {RequestMethod.PUT,RequestMethod.POST})
 	public Result<String> edit(@RequestBody WmsStorageLocations wmsStorageLocations) {
-		wmsStorageLocationsService.updateById(wmsStorageLocations);
+		wmsStorageLocationsService.edit(wmsStorageLocations);
 		return Result.OK("编辑成功!");
 	}
 	
@@ -116,8 +115,53 @@ public class WmsStorageLocationsController extends JeecgController<WmsStorageLoc
 	@RequiresPermissions("warehouse:wms_storage_locations:delete")
 	@DeleteMapping(value = "/delete")
 	public Result<String> delete(@RequestParam(name="id",required=true) String id) {
-		wmsStorageLocationsService.removeById(id);
+		wmsStorageLocationsService.delete(id);
 		return Result.OK("删除成功!");
+	}
+
+	/**
+	 * 启用储位
+	 *
+	 * @param id 储位ID
+	 * @return 操作结果
+	 */
+	@AutoLog(value = "储位表-启用储位")
+	@Operation(summary="储位表-启用储位")
+	@RequestMapping(value = "/enable", method = {RequestMethod.PUT, RequestMethod.POST})
+	public Result<String> enable(@RequestParam(name="id",required=true) String id) {
+		wmsStorageLocationsService.enable(id);
+		return Result.OK("启用成功!");
+	}
+
+	/**
+	 * 禁用储位
+	 *
+	 * @param id 储位ID
+	 * @return 操作结果
+	 */
+	@AutoLog(value = "储位表-禁用储位")
+	@Operation(summary="储位表-禁用储位")
+	@RequestMapping(value = "/disable", method = {RequestMethod.PUT, RequestMethod.POST})
+	public Result<String> disable(@RequestParam(name="id",required=true) String id) {
+		wmsStorageLocationsService.disable(id);
+		return Result.OK("禁用成功!");
+	}
+
+	/**
+	 * 打印储位条码（支持按勾选ID集合或按查询条件全量打印，返回 Code 128B Base64 条码数据）
+	 *
+	 * @param wmsStorageLocations 查询条件（未传 ids 时按筛选条件打印全部符合条件的储位）
+	 * @param ids                 勾选的储位ID（逗号分隔，传入时优先按勾选记录打印）
+	 * @return 储位条码打印视图列表
+	 */
+	@AutoLog(value = "储位表-打印储位条码")
+	@Operation(summary = "储位表-打印储位条码")
+	@GetMapping(value = "/printBarcode")
+	public Result<List<LocationBarcodePrintVO>> printBarcode(
+			WmsStorageLocations wmsStorageLocations,
+			@RequestParam(name = "ids", required = false) String ids) {
+		List<LocationBarcodePrintVO> printList = wmsStorageLocationsService.printBarcode(wmsStorageLocations, ids);
+		return Result.OK(printList);
 	}
 	
 	/**
@@ -131,7 +175,7 @@ public class WmsStorageLocationsController extends JeecgController<WmsStorageLoc
 	@RequiresPermissions("warehouse:wms_storage_locations:deleteBatch")
 	@DeleteMapping(value = "/deleteBatch")
 	public Result<String> deleteBatch(@RequestParam(name="ids",required=true) String ids) {
-		this.wmsStorageLocationsService.removeByIds(Arrays.asList(ids.split(",")));
+		this.wmsStorageLocationsService.deleteBatch(Arrays.asList(ids.split(",")));
 		return Result.OK("批量删除成功!");
 	}
 	

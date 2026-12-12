@@ -133,7 +133,7 @@ public class WmsStorageZonesController extends JeecgController<WmsStorageZones, 
 	@RequiresPermissions("warehouse:wms_storage_zones:add")
 	@PostMapping(value = "/add")
 	public Result<String> add(@RequestBody WmsStorageZones wmsStorageZones) {
-		wmsStorageZonesService.save(wmsStorageZones);
+		wmsStorageZonesService.add(wmsStorageZones);
 		return Result.OK("添加成功！");
 	}
 	
@@ -148,7 +148,7 @@ public class WmsStorageZonesController extends JeecgController<WmsStorageZones, 
 	@RequiresPermissions("warehouse:wms_storage_zones:edit")
 	@RequestMapping(value = "/edit", method = {RequestMethod.PUT,RequestMethod.POST})
 	public Result<String> edit(@RequestBody WmsStorageZones wmsStorageZones) {
-		wmsStorageZonesService.updateById(wmsStorageZones);
+		wmsStorageZonesService.edit(wmsStorageZones);
 		return Result.OK("编辑成功!");
 	}
 	
@@ -163,8 +163,36 @@ public class WmsStorageZonesController extends JeecgController<WmsStorageZones, 
 	@RequiresPermissions("warehouse:wms_storage_zones:delete")
 	@DeleteMapping(value = "/delete")
 	public Result<String> delete(@RequestParam(name="id",required=true) String id) {
-		wmsStorageZonesService.removeById(id);
+		wmsStorageZonesService.delete(id);
 		return Result.OK("删除成功!");
+	}
+
+	/**
+	 * 启用储区
+	 *
+	 * @param id 储区ID
+	 * @return 操作结果
+	 */
+	@AutoLog(value = "储区表-启用储区")
+	@Operation(summary="储区表-启用储区")
+	@RequestMapping(value = "/enable", method = {RequestMethod.PUT, RequestMethod.POST})
+	public Result<String> enable(@RequestParam(name="id",required=true) String id) {
+		wmsStorageZonesService.enable(id);
+		return Result.OK("启用成功!");
+	}
+
+	/**
+	 * 禁用储区
+	 *
+	 * @param id 储区ID
+	 * @return 操作结果
+	 */
+	@AutoLog(value = "储区表-禁用储区")
+	@Operation(summary="储区表-禁用储区")
+	@RequestMapping(value = "/disable", method = {RequestMethod.PUT, RequestMethod.POST})
+	public Result<String> disable(@RequestParam(name="id",required=true) String id) {
+		wmsStorageZonesService.disable(id);
+		return Result.OK("禁用成功!");
 	}
 	
 	/**
@@ -178,7 +206,7 @@ public class WmsStorageZonesController extends JeecgController<WmsStorageZones, 
 	@RequiresPermissions("warehouse:wms_storage_zones:deleteBatch")
 	@DeleteMapping(value = "/deleteBatch")
 	public Result<String> deleteBatch(@RequestParam(name="ids",required=true) String ids) {
-		this.wmsStorageZonesService.removeByIds(Arrays.asList(ids.split(",")));
+		this.wmsStorageZonesService.deleteBatch(Arrays.asList(ids.split(",")));
 		return Result.OK("批量删除成功!");
 	}
 	
